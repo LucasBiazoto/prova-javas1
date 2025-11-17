@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora Simples — Visual Programador</title>
+
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#0f1720;
+      --accent:#00d1b2;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --shadow: 0 6px 18px rgba(2,6,23,0.6);
+      --mono: "Fira Code", "Source Code Pro", "Consolas", "Courier New", monospace;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg) 0%, #07101a 100%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{
+      max-width:980px;
+      margin:36px auto;
+      padding:28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      box-shadow: var(--shadow);
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+    }
+
+    header{
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:center;
+      gap:16px;
+    }
+
+    .logo{
+      width:56px;
+      height:56px;
+      border-radius:10px;
+      background: linear-gradient(135deg,#072026,#003536);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      font-family:var(--mono);
+      font-weight:700;
+      color:var(--accent);
+    }
+
+    h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:0.2px;
+    }
+    p.lead{
+      margin:4px 0 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .main{
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));
+      padding:18px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.02);
+      min-height:360px;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    button{
+      background:var(--panel);
+      color:var(--accent);
+      border:1px solid rgba(0,209,178,0.12);
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      font-family:var(--mono);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+    }
+    button.secondary{
+      color:var(--muted);
+      background:transparent;
+      border:1px dashed rgba(255,255,255,0.03);
+      box-shadow:none;
+      font-weight:500;
+    }
+
+    .terminal{
+      background: linear-gradient(180deg, rgba(2,6,23,0.6), rgba(4,10,20,0.45));
+      border-radius:8px;
+      padding:14px;
+      color:#cfeef0;
+      font-family: var(--mono);
+      font-size:14px;
+      line-height:1.6;
+      min-height:220px;
+      overflow:auto;
+      border:1px solid rgba(0,0,0,0.4);
+    }
+
+    .sidebar{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:stretch;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      padding:14px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    .info small{
+      color:var(--muted);
+    }
+
+    .stats{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+    .chip{
+      background:var(--glass);
+      padding:6px 8px;
+      border-radius:8px;
+      font-family:var(--mono);
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    pre.result-block{
+      margin:8px 0 0 0;
+      padding:12px;
+      background: transparent;
+      border-radius:6px;
+      border:1px dashed rgba(255,255,255,0.02);
+      color:#cde;
+      font-family:var(--mono);
+      white-space:pre-wrap;
+    }
+
+    footer{
+      grid-column: 1 / -1;
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    @media (max-width:900px){
+      .wrap{ grid-template-columns: 1fr; padding:16px;}
+      .sidebar{ order:2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="logo">JS</div>
+      <div>
+        <h1>Calculadora — Visual Programador</h1>
+        <p class="lead">Tema escuro, saída no console e painel tipo terminal. Usa <code>prompt()</code> e operadores de atribuição.</p>
+      </div>
+    </header>
+
+    <section class="main card" aria-label="Painel principal">
+      <div class="controls">
+        <button id="runBtn">Executar calculadora</button>
+        <button id="clearBtn" class="secondary">Limpar saída</button>
+      </div>
+
+      <div class="terminal" id="terminal" aria-live="polite">
+        <div style="color:var(--muted)">// Clique em "Executar calculadora" para inserir dois números.</div>
+      </div>
+
+      <pre id="explain" class="result-block" style="margin-top:12px;">
+Explicação rápida:
+- Entrada: prompt()
+- Operadores: + - * / %
+- Atribuição: +=, -=, *=, /=, %=
+Os resultados também aparecem no console (F12 → Console).
+      </pre>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card info">
+        <strong>Sobre</strong>
+        <div style="margin-top:8px;">
+          <small>Visual inspirado em terminais e editores de código. Mantive o comportamento com prompts para cumprir os requisitos da atividade.</small>
+        </div>
+
+        <div class="stats">
+          <div class="chip">Operações: + - * / %</div>
+          <div class="chip">Atribuição: += -= *= /= %=</div>
+          <div class="chip">Saída: console.log()</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Observações</strong>
+        <ul style="margin:8px 0 0 18px; color:var(--muted); font-size:13px;">
+          <li>Se dividir por zero, a divisão será <code>Infinity</code> no JS.</li>
+          <li>Inputs não numéricos serão convertidos com <code>Number()</code>; se inválido, vira <code>NaN</code>.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <footer>
+      <div>Feito pra você ✨</div>
+      <div style="font-family:var(--mono); color:var(--muted);">JS • prompt() • console.log()</div>
+    </footer>
+  </div>
+
+  <script>
+    // Função que roda a calculadora
+    function executarCalculadora(){
+      const terminal = document.getElementById('terminal');
+      terminal.innerHTML = ''; // limpa
+
+      // Solicita os dois números (requisito)
+      let numero1 = Number(prompt("Digite o primeiro número:"));
+      let numero2 = Number(prompt("Digite o segundo número:"));
+
+      // Detecta entrada inválida
+      if (Number.isNaN(numero1) || Number.isNaN(numero2)) {
+        const msg = "[ERRO] Entrada inválida: certifique-se de digitar números.";
+        console.log(msg);
+        terminal.innerHTML = '<div style="color:#ff7b7b">'+msg+'</div>';
+        return;
+      }
+
+      // Operações aritméticas
+      let soma = numero1 + numero2;
+      let subtracao = numero1 - numero2;
+      let multiplicacao = numero1 * numero2;
+      let divisao = numero1 / numero2;
+      let resto = numero1 % numero2;
+
+      // Exibe resultados no console
+      console.log("Soma: " + soma);
+      console.log("Subtração: " + subtracao);
+      console.log("Multiplicação: " + multiplicacao);
+      console.log("Divisão: " + divisao);
+      console.log("Resto da divisão: " + resto);
+
+      // Exibe também no painel terminal da página
+      terminal.innerHTML += `<div style="color:var(--muted)">// Resultados aritméticos</div>`;
+      terminal.innerHTML += `<div>Soma: <strong>${soma}</strong></div>`;
+      terminal.innerHTML += `<div>Subtração: <strong>${subtracao}</strong></div>`;
+      terminal.innerHTML += `<div>Multiplicação: <strong>${multiplicacao}</strong></div>`;
+      terminal.innerHTML += `<div>Divisão: <strong>${divisao}</strong></div>`;
+      terminal.innerHTML += `<div>Resto: <strong>${resto}</strong></div>`;
+
+      // -----------------------------
+      // Demonstração de operadores de atribuição
+      // -----------------------------
+      let resultado = numero1; // variável base
+      terminal.innerHTML += `<div style="margin-top:10px; color:var(--muted)">// Operadores de atribuição (demonstração)</div>`;
+
+      resultado += numero2;  // resultado = resultado + numero2
+      console.log("Resultado após += : " + resultado);
+      terminal.innerHTML += `<div>resultado += numero2 → <strong>${resultado}</strong></div>`;
+
+      resultado -= numero2;  // volta para numero1
+      console.log("Resultado após -= : " + resultado);
+      terminal.innerHTML += `<div>resultado -= numero2 → <strong>${resultado}</strong></div>`;
+
+      resultado *= numero2;
+      console.log("Resultado após *= : " + resultado);
+      terminal.innerHTML += `<div>resultado *= numero2 → <strong>${resultado}</strong></div>`;
+
+      // Antes de dividir, checar divisão por zero
+      if (numero2 === 0) {
+        console.log("Divisão por zero: não será aplicada a operação /=");
+        terminal.innerHTML += `<div style="color:#ffb86b">Divisão por zero detectada: operação '/=' não aplicada.</div>`;
+      } else {
+        resultado /= numero2;
+        console.log("Resultado após /= : " + resultado);
+        terminal.innerHTML += `<div>resultado /= numero2 → <strong>${resultado}</strong></div>`;
+      }
+
+      // Para %= , se numero2 for 0, resultado vira NaN; melhor checar
+      if (numero2 === 0) {
+        console.log("Resto por zero: operação '%=' não aplicada.");
+        terminal.innerHTML += `<div style="color:#ffb86b">Resto por zero detectado: operação '%=' não aplicada.</div>`;
+      } else {
+        resultado %= numero2;
+        console.log("Resultado após %= : " + resultado);
+        terminal.innerHTML += `<div>resultado %= numero2 → <strong>${resultado}</strong></div>`;
+      }
+
+      // Dica final no terminal
+      terminal.innerHTML += `<div style="margin-top:10px; color:var(--muted)">// Aberto no console: confira também (F12 → Console)</div>`;
+    }
+
+    // Botões
+    document.getElementById('runBtn').addEventListener('click', executarCalculadora);
+    document.getElementById('clearBtn').addEventListener('click', function(){
+      document.getElementById('terminal').innerHTML = '<div style="color:var(--muted)">// Saída limpa. Clique em "Executar calculadora".</div>';
+      console.clear();
+    });
+  </script>
+</body>
+</html>
